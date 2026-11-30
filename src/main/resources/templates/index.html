@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Обробка бібліографічних даних</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main>
+    <header>
+        <h1>Обробка бібліографічних даних</h1>
+    </header>
+    <div class="workspace">
+        <section>
+            <div class="heading"><h2><label for="message">Вхідний текст</label></h2><small th:text="|Google · ${modelName}|"></small></div>
+            <form th:action="@{/generate-all}" method="post" id="form">
+                <textarea id="message" name="message" required placeholder="Введіть або вставте бібліографічний опис статті…" th:text="${message}"></textarea>
+                <div class="tools">
+                    <button type="button" id="example">Заповнити приклад</button>
+                    <a class="button" th:href="@{/}">Очистити</a>
+                </div>
+                <footer><button class="primary" id="submit" type="submit">Обробити текст</button></footer>
+            </form>
+        </section>
+        <section aria-labelledby="result-title">
+            <div class="heading"><h2 id="result-title">Результат обробки</h2></div>
+            <p id="progress" role="status" hidden>Триває обробка опису…</p>
+            <div id="previous">
+                <div class="empty" th:if="${article == null and error == null}"><strong>Очікується опис статті</strong>
+                    <p>Після обробки тут з’являться бібліографічні поля та JSON.</p></div>
+                <p class="notice" role="alert" th:if="${error}" th:text="${error}"></p>
+                <div class="timing" th:if="${generationTime}">
+                    <strong th:if="${article}">Обробку завершено</strong>
+                    <span>Генерація <b th:text="|${generationTime} с|"></b></span>
+                </div>
+                <div th:if="${article != null}">
+                    <div class="tabs" aria-label="Формат результату">
+                        <button type="button" aria-controls="structured" aria-pressed="true">Структуровані дані</button>
+                        <button type="button" aria-controls="raw" aria-pressed="false">JSON</button>
+                    </div>
+                    <div id="structured">
+                        <table>
+                    <thead><tr><th scope="col">Поле</th><th scope="col">Значення</th></tr></thead>
+                    <tbody>
+                    <tr><th scope="row">Назва статті</th><td th:text="${article.title_of_the_article}"></td></tr>
+                    <tr><th scope="row">Автори</th><td th:text="${article.author_set}"></td></tr>
+                    <tr><th scope="row">Журнал</th><td th:text="${article.name_journal}"></td></tr>
+                    <tr><th scope="row">Рік публікації</th><td th:text="${article.year_of_publication}"></td></tr>
+                    <tr><th scope="row">Том</th><td th:text="${article.volume}"></td></tr>
+                    <tr><th scope="row">Випуск</th><td th:text="${article.issue}"></td></tr>
+                    <tr><th scope="row">Початкова сторінка</th><td th:text="${article.first_page}"></td></tr>
+                    <tr><th scope="row">Кінцева сторінка</th><td th:text="${article.last_page}"></td></tr>
+                    <tr><th scope="row">Кількість сторінок</th><td th:text="${article.total_volume_of_printed_sheets}"></td></tr>
+                    <tr><th scope="row">Мова</th><td th:text="${article.language}"></td></tr>
+                    <tr><th scope="row">DOI</th><td th:text="${article.doi}"></td></tr>
+                    </tbody>
+                </table>
+                        <details><summary>Додаткові відомості</summary>
+                            <table>
+                    <thead><tr><th scope="col">Поле</th><th scope="col">Значення</th></tr></thead>
+                    <tbody>
+                    <tr><th scope="row">Опубліковано в Україні</th><td th:text="${article.published_in_ukraine}"></td></tr>
+                    <tr><th scope="row">Опубліковано за кордоном</th><td th:text="${article.published_abroad}"></td></tr>
+                    <tr><th scope="row">Категорія видання</th><td th:text="${article.specialized}"></td></tr>
+                    <tr><th scope="row">ISSN</th><td th:text="${article.issn}"></td></tr>
+                    <tr><th scope="row">eISSN</th><td th:text="${article.eissn}"></td></tr>
+                    <tr><th scope="row">ISBN</th><td th:text="${article.isbn}"></td></tr>
+                    <tr><th scope="row">Дата публікації</th><td th:text="${article.publication_date}"></td></tr>
+                    <tr><th scope="row">Місто</th><td th:text="${article.city}"></td></tr>
+                    <tr><th scope="row">Країна</th><td th:text="${article.country}"></td></tr>
+                    <tr><th scope="row">Видавець</th><td th:text="${article.publisher}"></td></tr>
+                    <tr><th scope="row">Тип публікації</th><td th:text="${article.publication_type}"></td></tr>
+                    <tr><th scope="row">Сайт журналу</th><td th:text="${article.journal_url}"></td></tr>
+                    <tr><th scope="row">Посилання на статтю</th><td th:text="${article.article_url}"></td></tr>
+                    <tr><th scope="row">Ключові слова</th><td th:text="${article.keywords}"></td></tr>
+                    <tr><th scope="row">Анотація</th><td th:text="${article.abstract_text}"></td></tr>
+                    <tr><th scope="row">УДК</th><td th:text="${article.udc}"></td></tr>
+                    <tr><th scope="row">Кількість авторів</th><td th:text="${article.author_count}"></td></tr>
+                    <tr><th scope="row">Індексація у Scopus</th><td th:text="${article.indexed_in_scopus}"></td></tr>
+                    <tr><th scope="row">Індексація у Web of Science</th><td th:text="${article.indexed_in_web_of_science}"></td></tr>
+                    <tr><th scope="row">Квартиль Scopus</th><td th:text="${article.scopus_quartile}"></td></tr>
+                    <tr><th scope="row">Квартиль Web of Science</th><td th:text="${article.wos_quartile}"></td></tr>
+                    <tr><th scope="row">Імпакт-фактор</th><td th:text="${article.impact_factor}"></td></tr>
+                    <tr><th scope="row">Відкритий доступ</th><td th:text="${article.open_access}"></td></tr>
+                    <tr><th scope="row">Автор для листування</th><td th:text="${article.corresponding_author}"></td></tr>
+                    <tr><th scope="row">Афіліація</th><td th:text="${article.affiliation}"></td></tr>
+                    </tbody>
+                </table>
+                        </details>
+                    </div>
+                    <div id="raw" hidden>
+                        <button type="button" id="copy">Копіювати JSON</button>
+                        <span id="copied" role="status"></span>
+                        <pre><code id="json" th:text="${json}"></code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script>
+    const message = document.getElementById('message');
+    document.getElementById('example').onclick = () => {
+        message.value = 'Лозовик Ю.М. Розвиток штучного інтелекту в економіці. Журнал "Цифрова Економіка", Том 5, Випуск 2, 2025 рік, Київ, стор. 10-20. DOI: 10.1234/example.';
+        message.focus();
+    };
+    document.getElementById('form').onsubmit = () => {
+        document.getElementById('submit').disabled = true;
+        document.getElementById('progress').hidden = false;
+        document.getElementById('previous').hidden = true;
+    };
+    window.addEventListener('pageshow', () => {
+        document.getElementById('submit').disabled = false;
+        document.getElementById('progress').hidden = true;
+        document.getElementById('previous').hidden = false;
+    });
+    const tabs = document.querySelectorAll('.tabs button');
+    tabs.forEach(tab => tab.onclick = () => {
+        tabs.forEach(item => {
+            const selected = item === tab;
+            item.setAttribute('aria-pressed', String(selected));
+            document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+        });
+    });
+    document.getElementById('copy')?.addEventListener('click', async () => {
+        const status = document.getElementById('copied');
+        try {
+            await navigator.clipboard.writeText(document.getElementById('json').textContent);
+            status.textContent = 'Скопійовано';
+        } catch {
+            status.textContent = 'Виділіть і скопіюйте текст нижче.';
+        }
+    });
+</script>
+</body>
+</html>
